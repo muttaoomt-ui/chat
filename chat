@@ -1,0 +1,3693 @@
+はい、どうぞ！すぐコピーできるように一番下に出すね😊
+この黒いコード枠の右上にある**コピーマーク**を押して、GitHubの `index.html` に貼り付けてね！
+
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>明るいLINE風グループ＆個別チャット</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --line-green: #06c755;
+      --line-green-dark: #05b34c;
+      --line-green-soft: #e8fbf0;
+      --bubble-mine: #8ef056;
+      --sky-top: #d8eeff;
+      --sky-bottom: #b6dcff;
+      --border: #e5e7eb;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
+      --admin-bg: #fef3c7;
+      --mini-bg: #e0f2fe;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text-main);
+      height: 100dvh;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .app {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* 接続中オーバーレイ */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #e8fbf0 0%, #d8eeff 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 120;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .loading-overlay.hide {
+      display: none;
+    }
+
+    /* 初回アカウント作成画面 */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #e8fbf0 0%, #d8eeff 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .welcome-overlay.show {
+      display: flex;
+    }
+
+    .welcome-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    .welcome-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #06c755, #14d864);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 6px 14px rgba(6, 199, 85, 0.25);
+    }
+
+    .welcome-card h2 {
+      text-align: center;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .welcome-sub {
+      text-align: center;
+      font-size: 0.83rem;
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+
+    .welcome-card input[type="text"],
+    .welcome-card input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .welcome-card input:focus {
+      border-color: var(--line-green);
+    }
+
+    .welcome-start-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--line-green);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .welcome-start-btn:hover {
+      background: var(--line-green-dark);
+    }
+
+    /* ロック画面オーバーレイ */
+    .locked-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .locked-overlay.show {
+      display: flex;
+    }
+
+    .locked-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .locked-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .locked-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+      color: #b91c1c;
+    }
+
+    .locked-card p {
+      font-size: 0.88rem;
+      color: #4b5563;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    /* 明るい左ナビ（PC表示） */
+    .nav-rail {
+      width: 68px;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 0;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06c755, #14d864);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(6, 199, 85, 0.25);
+    }
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .nav-btn.active {
+      background: var(--line-green-soft);
+      color: var(--line-green);
+    }
+
+    .nav-btn.admin-on {
+      background: var(--admin-bg);
+      color: #b45309;
+      box-shadow: 0 0 0 2px #fbbf24 inset;
+    }
+
+    .nav-btn.mini-on {
+      background: var(--mini-bg);
+      color: #0369a1;
+      box-shadow: 0 0 0 2px #38bdf8 inset;
+    }
+
+    .nav-spacer {
+      flex: 1;
+    }
+
+    .avatar-circle {
+      border-radius: 50%;
+      color: #ffffff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nav-my-avatar {
+      width: 42px;
+      height: 42px;
+      font-size: 1rem;
+      cursor: pointer;
+      border: 2px solid var(--line-green);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* トーク一覧 */
+    .talk-list-pane {
+      width: 345px;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .list-header {
+      min-height: 60px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f1f5f9;
+      flex-shrink: 0;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .list-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .list-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .list-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: #f3f4f6;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .pill-btn.primary {
+      background: var(--line-green-soft);
+      color: #049c42;
+    }
+
+    .pill-btn.dm {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .pill-btn.admin {
+      background: var(--admin-bg);
+      color: #b45309;
+    }
+
+    .mobile-my-avatar {
+      display: none;
+      width: 34px;
+      height: 34px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: 2px solid var(--line-green);
+    }
+
+    .mobile-admin-btn {
+      display: none;
+    }
+
+    .role-banner {
+      display: none;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .role-banner.super {
+      display: flex;
+      background: var(--admin-bg);
+      border-bottom: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .role-banner.mini {
+      display: flex;
+      background: var(--mini-bg);
+      border-bottom: 1px solid #bae6fd;
+      color: #075985;
+    }
+
+    .banner-btns {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #ffffff;
+      color: inherit;
+    }
+
+    .search-box {
+      padding: 10px 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #f3f4f6;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--line-green);
+    }
+
+    .talk-items {
+      flex: 1;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .talk-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .talk-item:hover {
+      background: #f8fafc;
+    }
+
+    .talk-item.active {
+      background: var(--line-green-soft);
+    }
+
+    .group-avatar {
+      width: 46px;
+      height: 46px;
+      font-size: 1.05rem;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .talk-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .talk-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .talk-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .talk-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dm-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .audit-badge {
+      background: var(--admin-bg);
+      color: #b45309;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .talk-time {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .talk-preview {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .talk-admin-creds {
+      font-size: 0.72rem;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin-top: 4px;
+      display: inline-block;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* トーク画面 */
+    .chat-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+      position: relative;
+    }
+
+    .chat-header {
+      height: 60px;
+      padding: 0 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #374151;
+      padding: 4px 6px 4px 0;
+    }
+
+    .header-group-avatar {
+      width: 38px;
+      height: 38px;
+      font-size: 0.9rem;
+    }
+
+    .chat-header-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-room-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-room-desc {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-room-desc.admin-creds {
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .info-btn {
+      background: #f3f4f6;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .date-divider,
+    .system-notice {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.8);
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.74rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin: 4px 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+
+    .empty-state {
+      margin: auto;
+      background: rgba(255, 255, 255, 0.85);
+      color: #334155;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 84%;
+    }
+
+    .msg-row.mine {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      font-size: 0.88rem;
+      margin-top: 2px;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .msg-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .msg-row.mine .msg-body {
+      align-items: flex-end;
+    }
+
+    .msg-sender {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #334155;
+      padding-left: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .role-tag {
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .role-tag.super {
+      background: var(--admin-bg);
+      color: #b45309;
+    }
+
+    .role-tag.mini {
+      background: var(--mini-bg);
+      color: #0369a1;
+    }
+
+    .role-tag.locked {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .msg-bubble-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .msg-row.mine .msg-bubble-row {
+      flex-direction: row-reverse;
+    }
+
+    .msg-bubble {
+      background: #ffffff;
+      color: #111827;
+      padding: 9px 13px;
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      font-size: 0.93rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+    }
+
+    .msg-row.mine .msg-bubble {
+      background: var(--bubble-mine);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 4px;
+    }
+
+    .stamp-bubble {
+      font-size: 3.4rem;
+      line-height: 1.1;
+      padding: 2px 4px;
+      user-select: none;
+    }
+
+    .photo-bubble {
+      max-width: 240px;
+      max-height: 260px;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: #ffffff;
+    }
+
+    .photo-bubble img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 256px;
+      object-fit: cover;
+    }
+
+    .msg-status {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      font-size: 0.68rem;
+      color: #334155;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .msg-row.mine .msg-status {
+      align-items: flex-end;
+    }
+
+    .read-label {
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .admin-del-msg-btn {
+      background: rgba(255, 255, 255, 0.75);
+      border: none;
+      border-radius: 6px;
+      padding: 2px 5px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      color: #dc2626;
+      align-self: center;
+    }
+
+    .stamp-picker {
+      position: absolute;
+      bottom: 66px;
+      left: 14px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      padding: 12px;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      z-index: 25;
+      border: 1px solid #e5e7eb;
+    }
+
+    .stamp-picker.show {
+      display: grid;
+    }
+
+    .stamp-btn {
+      width: 52px;
+      height: 52px;
+      font-size: 2rem;
+      border: none;
+      background: #f8fafc;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .input-bar {
+      background: #ffffff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #f3f4f6;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .msg-input {
+      flex: 1;
+      resize: none;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 20px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.38;
+      max-height: 110px;
+      outline: none;
+    }
+
+    .msg-input:focus {
+      background: #ffffff;
+      border-color: var(--line-green);
+    }
+
+    .send-btn {
+      height: 36px;
+      padding: 0 15px;
+      border: none;
+      border-radius: 18px;
+      background: var(--line-green);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* モーダル共通 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal.wide {
+      max-width: 680px;
+    }
+
+    .modal h3 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: #111827;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 5px;
+    }
+
+    .modal input[type="text"],
+    .modal input[type="password"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      margin-bottom: 11px;
+      outline: none;
+    }
+
+    .modal input:focus {
+      border-color: var(--line-green);
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      min-height: 1em;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cancel {
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ok {
+      background: var(--line-green);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preview-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      background: linear-gradient(135deg, #e8fbf0, #dff1ff);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .big-avatar {
+      width: 76px;
+      height: 76px;
+      font-size: 1.85rem;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .photo-edit-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-dot.selected {
+      border-color: #111827;
+      transform: scale(1.1);
+    }
+
+    .group-info-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .info-key {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .info-val {
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+
+    .divider-line {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 12px 0;
+    }
+
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-row-avatar {
+      width: 38px;
+      height: 38px;
+      font-size: 0.9rem;
+    }
+
+    .user-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-row-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .user-row-sub {
+      font-size: 0.74rem;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .act-btn.kick {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .act-btn.add {
+      background: var(--line-green-soft);
+      color: #049c42;
+    }
+
+    .act-btn.lock {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .act-btn.unlock {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .act-btn.mini {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .act-btn.neutral {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .code-issue-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .code-issue-box h4 {
+      font-size: 0.9rem;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+
+    .issued-codes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .issued-code-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+
+    .issued-code-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .force-add-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .force-add-box h4 {
+      font-size: 0.86rem;
+      color: #166534;
+      margin-bottom: 8px;
+    }
+
+    .debug-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .debug-rooms-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
+    .debug-room-row {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .debug-json-wrap {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 85vh;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 768px) {
+      .nav-rail {
+        display: none;
+      }
+
+      .mobile-my-avatar {
+        display: flex;
+      }
+
+      .mobile-admin-btn {
+        display: inline-block;
+      }
+
+      .talk-list-pane {
+        width: 100%;
+        border-right: none;
+      }
+
+      .chat-pane {
+        display: none;
+        width: 100%;
+      }
+
+      .app.mobile-chat-open .talk-list-pane {
+        display: none;
+      }
+
+      .app.mobile-chat-open .chat-pane {
+        display: flex;
+      }
+
+      .back-btn {
+        display: inline-block;
+      }
+
+      .msg-row {
+        max-width: 88%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Firebase 接続中 -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="welcome-logo">TALK</div>
+    <p id="loadingText" style="font-weight:700;color:#1f2937;">チャットに接続中...</p>
+  </div>
+
+  <!-- 初回アカウント作成画面 -->
+  <div class="welcome-overlay" id="welcomeOverlay">
+    <form class="welcome-card" id="welcomeForm">
+      <div class="welcome-logo">TALK</div>
+      <h2>アカウント作成</h2>
+      <p class="welcome-sub">最初だけお名前を入力してチャットを始めましょう！</p>
+
+      <label class="field-label">ニックネーム（必須）</label>
+      <input type="text" id="welcomeNameInput" maxlength="20" placeholder="例：ゆうた" required />
+
+      <label class="field-label">アイコンカラー</label>
+      <div class="color-dots" id="welcomeColorDots"></div>
+
+      <label class="field-label">管理者コード（知っている場合のみ）</label>
+      <input type="password" id="welcomeAdminInput" placeholder="一般メンバーは空欄のままでOK" />
+
+      <div class="error-msg" id="welcomeError"></div>
+      <button type="submit" class="welcome-start-btn">チャットを始める 🚀</button>
+    </form>
+  </div>
+
+  <!-- アカウントロック表示 -->
+  <div class="locked-overlay" id="lockedOverlay">
+    <div class="locked-card">
+      <div class="locked-icon">🔒</div>
+      <h2>アカウントがロックされています</h2>
+      <p>
+        このアカウントは管理者権限（大）によってロックされているため、チャットやグループの操作ができません。<br />
+        解除されるまでお待ちください。
+      </p>
+      <button type="button" class="pill-btn" id="lockedSwitchBtn">管理者コードを入力</button>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <nav class="nav-rail">
+      <div class="nav-logo">TALK</div>
+      <button class="nav-btn active" title="トーク一覧">💬</button>
+      <button class="nav-btn" id="navDmBtn" title="個別チャットを始める">👤</button>
+      <button class="nav-btn" id="navJoinBtn" title="IDとパスワードで参加">🔑</button>
+      <button class="nav-btn" id="navCreateBtn" title="グループ作成">➕</button>
+      <button class="nav-btn" id="navAdminBtn" title="管理者コード入力 / 管理メニュー">🛡️</button>
+      <div class="nav-spacer"></div>
+      <div class="avatar-circle nav-my-avatar" id="navMyAvatar" title="プロフィール編集"></div>
+    </nav>
+
+    <aside class="talk-list-pane">
+      <header class="list-header">
+        <div class="list-title-wrap">
+          <div class="avatar-circle mobile-my-avatar" id="mobileMyAvatar" title="プロフィール編集"></div>
+          <div class="list-title">トーク</div>
+        </div>
+        <div class="list-actions">
+          <button class="pill-btn admin mobile-admin-btn" id="mobileAdminBtn">🛡️</button>
+          <button class="pill-btn dm" id="listDmBtn">👤 個別</button>
+          <button class="pill-btn" id="listJoinBtn">🔑 参加</button>
+          <button class="pill-btn primary" id="listCreateBtn">＋ 作成</button>
+        </div>
+      </header>
+
+      <div class="role-banner" id="roleBanner">
+        <span id="roleBannerText"></span>
+        <div class="banner-btns" id="roleBannerBtns"></div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 トークを検索" />
+      </div>
+      <ul class="talk-items" id="talkList"></ul>
+    </aside>
+
+    <main class="chat-pane">
+      <header class="chat-header">
+        <button class="back-btn" id="backBtn" aria-label="戻る">‹</button>
+        <div class="avatar-circle header-group-avatar" id="headerGroupAvatar"></div>
+        <div class="chat-header-info">
+          <div class="chat-room-name" id="chatRoomName"></div>
+          <div class="chat-room-desc" id="chatRoomDesc"></div>
+        </div>
+        <div class="header-actions" id="headerActions">
+          <button class="info-btn" id="roomMembersBtn">👥 メンバー</button>
+          <button class="info-btn" id="roomInfoBtn">ⓘ 設定・ID</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messagesContainer"></div>
+      <div class="stamp-picker" id="stampPicker"></div>
+
+      <form class="input-bar" id="chatForm">
+        <input type="file" id="photoInput" accept="image/*" hidden />
+        <button type="button" class="tool-btn" id="photoBtn" title="写真を送る">📷</button>
+        <button type="button" class="tool-btn" id="stampToggleBtn" title="スタンプ">☺</button>
+        <textarea class="msg-input" id="msgInput" rows="1" placeholder="メッセージを入力"></textarea>
+        <button type="submit" class="send-btn">送信</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- プロフィール編集モーダル -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3>プロフィール編集</h3>
+      <div class="preview-header">
+        <div class="avatar-circle big-avatar" id="editAvatarPreview"></div>
+        <div class="photo-edit-btns">
+          <input type="file" id="avatarFileInput" accept="image/*" hidden />
+          <button type="button" class="pill-btn primary" id="uploadAvatarBtn">📷 アイコン画像を選ぶ</button>
+          <button type="button" class="pill-btn" id="clearAvatarBtn">画像を消す</button>
+        </div>
+      </div>
+      <label class="field-label">アイコンカラー（画像なしのとき）</label>
+      <div class="color-dots" id="colorDots"></div>
+      <label class="field-label">名前</label>
+      <input type="text" id="editNameInput" maxlength="20" placeholder="ニックネーム" />
+      <label class="field-label">ひとこと（ステータスメッセージ）</label>
+      <input type="text" id="editStatusInput" maxlength="40" placeholder="例：いつでも返信OKです！" />
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelProfileBtn">キャンセル</button>
+        <button type="button" class="btn-ok" id="saveProfileBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 相手のプロフィール表示 -->
+  <div class="modal-backdrop" id="viewProfileModal">
+    <div class="modal">
+      <div class="preview-header">
+        <div class="avatar-circle big-avatar" id="viewAvatar"></div>
+        <strong id="viewName" style="font-size:1.1rem;"></strong>
+        <span id="viewRoleBadge"></span>
+        <span id="viewStatus" style="font-size:0.85rem;color:#4b5563;text-align:center;"></span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closeViewProfileBtn">閉じる</button>
+        <button type="button" class="btn-ok" id="startDmFromProfileBtn">💬 個別チャット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 個別チャット相手を選ぶ -->
+  <div class="modal-backdrop" id="dmPickerModal">
+    <div class="modal">
+      <h3>💬 個別チャットする相手を選ぶ</h3>
+      <div class="user-list" id="dmUsersList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closeDmPickerBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- グループ作成 -->
+  <div class="modal-backdrop" id="createModal">
+    <div class="modal">
+      <h3>新しいグループを作る</h3>
+      <div class="preview-header">
+        <div class="avatar-circle big-avatar" id="createAvatarPreview"></div>
+        <div class="photo-edit-btns">
+          <input type="file" id="createIconFileInput" accept="image/*" hidden />
+          <button type="button" class="pill-btn primary" id="uploadCreateIconBtn">📷 グループアイコンを選ぶ</button>
+          <button type="button" class="pill-btn" id="clearCreateIconBtn">画像を消す</button>
+        </div>
+      </div>
+      <label class="field-label">グループカラー（画像なしのとき）</label>
+      <div class="color-dots" id="createColorDots"></div>
+      <label class="field-label">グループ名</label>
+      <input type="text" id="createNameInput" maxlength="24" placeholder="例：仲良しグループ" />
+      <label class="field-label">グループID（半角英数字など）</label>
+      <input type="text" id="createIdInput" maxlength="20" placeholder="例：nakama123" />
+      <label class="field-label">パスワード</label>
+      <input type="password" id="createPassInput" maxlength="20" placeholder="パスワードを設定" />
+      <label class="field-label">説明（任意）</label>
+      <input type="text" id="createDescInput" maxlength="40" placeholder="例：旅行の相談用" />
+      <div class="error-msg" id="createError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelCreateBtn">キャンセル</button>
+        <button type="button" class="btn-ok" id="saveCreateBtn">作成する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDとパスワードで参加 -->
+  <div class="modal-backdrop" id="joinModal">
+    <div class="modal">
+      <h3>IDとパスワードで参加</h3>
+      <label class="field-label">グループID</label>
+      <input type="text" id="joinIdInput" maxlength="20" placeholder="例：secret" />
+      <label class="field-label">パスワード</label>
+      <input type="password" id="joinPassInput" maxlength="20" placeholder="パスワードを入力" />
+      <div class="error-msg" id="joinError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelJoinBtn">キャンセル</button>
+        <button type="button" class="btn-ok" id="submitJoinBtn">参加する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- グループ情報・編集 -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal">
+      <h3>グループ情報・設定</h3>
+      <div class="group-info-card">
+        <div class="info-row"><span class="info-key">グループID</span><span class="info-val" id="infoId"></span></div>
+        <div class="info-row"><span class="info-key">パスワード</span><span class="info-val" id="infoPass"></span></div>
+      </div>
+
+      <div id="editRoomSection">
+        <div class="divider-line"></div>
+        <div class="preview-header">
+          <div class="avatar-circle big-avatar" id="editRoomAvatarPreview"></div>
+          <div class="photo-edit-btns">
+            <input type="file" id="editRoomIconFileInput" accept="image/*" hidden />
+            <button type="button" class="pill-btn primary" id="uploadEditRoomIconBtn">📷 アイコン変更</button>
+            <button type="button" class="pill-btn" id="clearEditRoomIconBtn">画像を消す</button>
+          </div>
+        </div>
+        <label class="field-label">グループカラー</label>
+        <div class="color-dots" id="editRoomColorDots"></div>
+        <label class="field-label">グループ名</label>
+        <input type="text" id="editRoomNameInput" maxlength="24" />
+        <label class="field-label">説明</label>
+        <input type="text" id="editRoomDescInput" maxlength="40" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closeInfoBtn">閉じる</button>
+        <button type="button" class="btn-ok" id="saveRoomEditBtn">変更を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- メンバー一覧・強制追加・退会 -->
+  <div class="modal-backdrop" id="membersModal">
+    <div class="modal wide">
+      <h3 id="membersModalTitle">グループメンバー</h3>
+      <p id="membersModalNote" style="font-size:0.8rem;color:#6b7280;margin-bottom:10px;"></p>
+
+      <label class="field-label">参加中のメンバー</label>
+      <div class="user-list" id="roomMembersList"></div>
+
+      <div class="force-add-box" id="forceAddBox" style="display:none;">
+        <h4>➕ 選んだ相手を強制的にグループに入れる</h4>
+        <div class="user-list" id="forceAddUsersList" style="max-height:170px;margin-bottom:0;"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ok" id="closeMembersBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ユーザー管理・ミニ管理者コード発行 -->
+  <div class="modal-backdrop" id="usersAdminModal">
+    <div class="modal wide">
+      <h3>👥 ユーザー管理（管理者権限（大）専用）</h3>
+
+      <div class="code-issue-box">
+        <h4>🎫 ミニ管理者コードを発行（アカウントは作りません）</h4>
+        <p style="font-size:0.78rem;color:#0369a1;margin-bottom:8px;">
+          発行したコードを相手に教えると、相手は自分のアカウントのままミニ管理者になれます。
+        </p>
+        <button type="button" class="pill-btn primary" id="issueMiniCodeBtn">＋ 新しいミニ管理者コードを発行</button>
+        <div class="issued-codes-list" id="issuedCodesList"></div>
+      </div>
+
+      <label class="field-label">全ユーザー一覧（ロック・解除／権限管理）</label>
+      <div class="user-list" id="allUsersList"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ok" id="closeUsersAdminBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理者コード入力 -->
+  <div class="modal-backdrop" id="adminLoginModal">
+    <div class="modal">
+      <h3>🛡️ 管理者コードを入力</h3>
+      <p style="font-size:0.82rem;color:#6b7280;margin-bottom:12px;">
+        管理者コードまたは、発行されたミニ管理者コードを入力すると、今のあなたのアカウントに権限が付与されます。
+      </p>
+      <label class="field-label">管理者コード</label>
+      <input type="password" id="adminPassInput" placeholder="コードを入力" />
+      <div class="error-msg" id="adminError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelAdminBtn">キャンセル</button>
+        <button type="button" class="btn-ok" id="submitAdminBtn">認証する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- デバッグ確認 -->
+  <div class="modal-backdrop" id="debugModal">
+    <div class="modal wide">
+      <h3>🛠️ デバッグ用チャットデータ確認（管理者（大）専用）</h3>
+      <div class="debug-stats" id="debugStats"></div>
+
+      <label class="field-label">全トーク（グループ＆個別）一覧</label>
+      <div class="debug-rooms-table" id="debugRoomsList"></div>
+
+      <label class="field-label">チャットの中身（JSONデータ）</label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="debugShortenImages" checked />
+        <span>写真・アイコンの長い画像データを省略表示して見やすくする</span>
+      </label>
+      <pre class="debug-json-wrap" id="debugJsonPre"></pre>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="resetDataBtn">🔄 初期データに戻す</button>
+        <button type="button" class="btn-cancel" id="copyJsonBtn">📋 JSONをコピー</button>
+        <button type="button" class="btn-ok" id="closeDebugBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 写真拡大 -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <img class="lightbox-img" id="lightboxImg" alt="拡大写真" />
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getDatabase, ref, set, update, remove, get, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcvF-fVXB2AruLOanUyDPiHbx2Cj5uUEI",
+      authDomain: "fir-b871b.firebaseapp.com",
+      databaseURL: "https://fir-b871b-default-rtdb.firebaseio.com",
+      projectId: "fir-b871b",
+      storageBucket: "fir-b871b.firebasestorage.app",
+      messagingSenderId: "452130766369",
+      appId: "1:452130766369:web:52cb7ba4c643c9afcead60",
+      measurementId: "G-NBC3FHK00G"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getDatabase(fbApp);
+    const rootRef = ref(db, "chat_app");
+
+    const SESSION_KEY = "line_firebase_session_v1";
+    const COLORS = ["#06c755", "#0ea5e9", "#ec4899", "#f59e0b", "#8b5cf6", "#10b981"];
+    const STAMPS = ["👍", "❤️", "😂", "🙏", "🎉", "😭", "🔥", "✨", "🙇", "👀", "🥳", "☕"];
+
+    // 平文コードを持たずに照合する関数
+    function verifyAdminCode(input) {
+      if (typeof input !== "string" || input.length !== 25) return false;
+      const h1Targets = [1331, 1695, 1689, 2263, 1365];
+      const h2Targets = [2699, 3667, 3460, 5044, 2877];
+      let total = 0;
+      for (let b = 0; b < 5; b++) {
+        const base = b * 5;
+        const c0 = input.charCodeAt(base);
+        const c1 = input.charCodeAt(base + 1);
+        const c2 = input.charCodeAt(base + 2);
+        const c3 = input.charCodeAt(base + 3);
+        const c4 = input.charCodeAt(base + 4);
+        total += c0 + c1 + c2 + c3 + c4;
+        const h1 = c0 * 1 + c1 * 3 + c2 * 5 + c3 * 7 + c4 * 11;
+        const h2 = c0 * 13 + c1 * 2 + c2 * 17 + c3 * 4 + c4 * 19;
+        if (h1 !== h1Targets[b] || h2 !== h2Targets[b]) return false;
+      }
+      return total === 1613;
+    }
+
+    function verifyMiniAdminCode(input, state) {
+      const code = (input || "").trim();
+      if (!code || !state.miniAdminCodes) return false;
+      const entry = state.miniAdminCodes[code];
+      return Boolean(entry && entry.active);
+    }
+
+    function getDefaultState() {
+      const now = Date.now();
+      return {
+        initialized: true,
+        users: {
+          bot_taro: {
+            id: "bot_taro",
+            name: "たろう",
+            status: "オンライン版へようこそ！",
+            color: "#0ea5e9",
+            avatarImg: "",
+            role: "member",
+            locked: false
+          },
+          bot_hanako: {
+            id: "bot_hanako",
+            name: "はなこ",
+            status: "カフェ巡りが好き☕",
+            color: "#ec4899",
+            avatarImg: "",
+            role: "member",
+            locked: false
+          }
+        },
+        rooms: {
+          zatsudan: {
+            id: "zatsudan",
+            pass: "0000",
+            name: "みんなの雑談",
+            desc: "明るく楽しくおしゃべりしよう",
+            color: "#06c755",
+            iconImg: "",
+            ownerId: "bot_taro",
+            isDM: false,
+            createdAt: now - 200000
+          },
+          secret: {
+            id: "secret",
+            pass: "1234",
+            name: "ひみつの部屋",
+            desc: "IDとパスワードで入れる部屋",
+            color: "#f59e0b",
+            iconImg: "",
+            ownerId: "bot_hanako",
+            isDM: false,
+            createdAt: now - 150000
+          }
+        },
+        roomMembers: {
+          zatsudan: { bot_taro: true, bot_hanako: true },
+          secret: { bot_taro: true }
+        },
+        messages: {
+          m1: {
+            id: "m1",
+            roomId: "zatsudan",
+            userId: "bot_taro",
+            type: "text",
+            text: "インターネット版へようこそ！🎉\n他のスマホ・PCからもリアルタイムで繋がるよ！",
+            createdAt: now - 180000
+          },
+          m2: {
+            id: "m2",
+            roomId: "zatsudan",
+            userId: "bot_hanako",
+            type: "text",
+            text: "試しに「🔑 参加」から\nID: secret / パスワード: 1234\nを入れてみて！",
+            createdAt: now - 120000
+          },
+          m3: {
+            id: "m3",
+            roomId: "secret",
+            userId: "bot_taro",
+            type: "text",
+            text: "ここはひみつの部屋の会話です🤫",
+            createdAt: now - 60000
+          }
+        },
+        readReceipts: {},
+        miniAdminCodes: {}
+      };
+    }
+
+    function normalizeState(raw) {
+      const r = raw || {};
+      return {
+        initialized: Boolean(r.initialized),
+        users: r.users || {},
+        rooms: r.rooms || {},
+        roomMembers: r.roomMembers || {},
+        messages: r.messages || {},
+        readReceipts: r.readReceipts || {},
+        miniAdminCodes: r.miniAdminCodes || {}
+      };
+    }
+
+    function loadSession() {
+      try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      const sess = {
+        userId: "user_" + Math.random().toString(36).slice(2, 10),
+        isAdmin: false,
+        onboarded: false
+      };
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      } catch (e) {}
+      return sess;
+    }
+
+    function saveSession(sess) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      } catch (e) {}
+    }
+
+    let appState = normalizeState({});
+    let mySession = loadSession();
+    let isLoaded = false;
+    let currentRoomId = "zatsudan";
+    let searchKeyword = "";
+    const pendingReadTs = {};
+
+    function getUser(uid) {
+      return (
+        appState.users[uid] || {
+          id: uid,
+          name: "メンバー",
+          status: "",
+          color: "#94a3b8",
+          avatarImg: "",
+          role: "member",
+          locked: false
+        }
+      );
+    }
+
+    function isSuperAdmin() {
+      return mySession.isAdmin && getUser(mySession.userId).role === "super_admin";
+    }
+
+    function isMiniAdmin() {
+      return !isSuperAdmin() && getUser(mySession.userId).role === "mini_admin";
+    }
+
+    function getRoomMemberIds(roomId) {
+      const map = appState.roomMembers[roomId] || {};
+      return Object.keys(map).filter((uid) => Boolean(map[uid]));
+    }
+
+    function isMemberOfRoom(roomId, userId) {
+      return Boolean(appState.roomMembers[roomId]?.[userId]);
+    }
+
+    function getDmDisplayInfo(room) {
+      const members = getRoomMemberIds(room.id);
+      const otherId = members.find((id) => id !== mySession.userId);
+      if (otherId && isMemberOfRoom(room.id, mySession.userId)) {
+        const other = getUser(otherId);
+        return {
+          title: other.name,
+          desc: other.status || "個別チャット",
+          imgData: other.avatarImg,
+          color: other.color,
+          label: other.name
+        };
+      }
+      const u1 = getUser(members[0]);
+      const u2 = getUser(members[1]);
+      return {
+        title: `${u1.name} × ${u2.name}`,
+        desc: "個別チャット（監査表示）",
+        imgData: "",
+        color: "#3b82f6",
+        label: "DM"
+      };
+    }
+
+    async function markRoomAsRead(roomId) {
+      if (!isLoaded || !mySession.onboarded || !roomId) return;
+      if (!isMemberOfRoom(roomId, mySession.userId)) return;
+      if (getUser(mySession.userId).locked) return;
+
+      const roomMsgs = Object.values(appState.messages).filter(
+        (m) => m.roomId === roomId && m.type !== "system"
+      );
+      if (roomMsgs.length === 0) return;
+
+      let latestTs = 0;
+      roomMsgs.forEach((m) => {
+        if (m.createdAt > latestTs) latestTs = m.createdAt;
+      });
+
+      const prevRead = appState.readReceipts[roomId]?.[mySession.userId] || 0;
+      if (prevRead < latestTs && (pendingReadTs[roomId] || 0) < latestTs) {
+        pendingReadTs[roomId] = latestTs;
+        try {
+          await set(ref(db, `chat_app/readReceipts/${roomId}/${mySession.userId}`), latestTs);
+        } catch (e) {}
+      }
+    }
+
+    function compressImage(file, maxSide = 680, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyCircleAvatar(el, { imgData, color, label }) {
+      el.innerHTML = "";
+      if (imgData && imgData.startsWith("data:image/")) {
+        el.style.backgroundColor = "transparent";
+        const img = document.createElement("img");
+        img.src = imgData;
+        img.alt = label || "";
+        el.appendChild(img);
+      } else {
+        el.style.backgroundColor = color || "#06c755";
+        el.textContent = (label || "?").slice(0, 1);
+      }
+    }
+
+    function createRoleBadge(user) {
+      if (user.role === "super_admin") {
+        const span = document.createElement("span");
+        span.className = "role-tag super";
+        span.textContent = "👑 管理者(大)";
+        return span;
+      }
+      if (user.role === "mini_admin") {
+        const span = document.createElement("span");
+        span.className = "role-tag mini";
+        span.textContent = "🛡️ ミニ管理者";
+        return span;
+      }
+      return null;
+    }
+
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const loadingText = document.getElementById("loadingText");
+    const appEl = document.getElementById("app");
+    const welcomeOverlay = document.getElementById("welcomeOverlay");
+    const welcomeForm = document.getElementById("welcomeForm");
+    const welcomeNameInput = document.getElementById("welcomeNameInput");
+    const welcomeColorDots = document.getElementById("welcomeColorDots");
+    const welcomeAdminInput = document.getElementById("welcomeAdminInput");
+    const welcomeError = document.getElementById("welcomeError");
+
+    const lockedOverlay = document.getElementById("lockedOverlay");
+    const navMyAvatar = document.getElementById("navMyAvatar");
+    const mobileMyAvatar = document.getElementById("mobileMyAvatar");
+    const navAdminBtn = document.getElementById("navAdminBtn");
+    const roleBanner = document.getElementById("roleBanner");
+    const roleBannerText = document.getElementById("roleBannerText");
+    const roleBannerBtns = document.getElementById("roleBannerBtns");
+    const talkListEl = document.getElementById("talkList");
+    const searchInput = document.getElementById("searchInput");
+    const headerGroupAvatar = document.getElementById("headerGroupAvatar");
+    const chatRoomNameEl = document.getElementById("chatRoomName");
+    const chatRoomDescEl = document.getElementById("chatRoomDesc");
+    const headerActions = document.getElementById("headerActions");
+    const roomMembersBtn = document.getElementById("roomMembersBtn");
+    const roomInfoBtn = document.getElementById("roomInfoBtn");
+    const messagesContainer = document.getElementById("messagesContainer");
+    const stampPicker = document.getElementById("stampPicker");
+    const stampToggleBtn = document.getElementById("stampToggleBtn");
+    const photoBtn = document.getElementById("photoBtn");
+    const photoInput = document.getElementById("photoInput");
+    const msgInput = document.getElementById("msgInput");
+    const chatForm = document.getElementById("chatForm");
+    const backBtn = document.getElementById("backBtn");
+
+    function renderColorDots(container, selectedColor, onSelect) {
+      container.innerHTML = "";
+      COLORS.forEach((c) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "color-dot" + (c === selectedColor ? " selected" : "");
+        dot.style.backgroundColor = c;
+        dot.addEventListener("click", () => onSelect(c));
+        container.appendChild(dot);
+      });
+    }
+
+    let tempWelcomeColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+    function renderWelcomeScreen() {
+      if (!isLoaded) return;
+      if (!mySession.onboarded || !appState.users[mySession.userId]) {
+        welcomeOverlay.classList.add("show");
+        renderColorDots(welcomeColorDots, tempWelcomeColor, (c) => {
+          tempWelcomeColor = c;
+          renderWelcomeScreen();
+        });
+      } else {
+        welcomeOverlay.classList.remove("show");
+      }
+    }
+
+    welcomeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = welcomeNameInput.value.trim();
+      const adminInput = welcomeAdminInput.value;
+      welcomeError.textContent = "";
+
+      if (!name) {
+        welcomeError.textContent = "ニックネームを入力してください。";
+        return;
+      }
+
+      let assignedRole = "member";
+      let isSuper = false;
+
+      if (adminInput !== "") {
+        if (verifyAdminCode(adminInput)) {
+          assignedRole = "super_admin";
+          isSuper = true;
+        } else if (verifyMiniAdminCode(adminInput, appState)) {
+          assignedRole = "mini_admin";
+        } else {
+          welcomeError.textContent = "管理者コードが違います（一般で始める場合は空欄にしてください）。";
+          return;
+        }
+      }
+
+      const userObj = {
+        id: mySession.userId,
+        name,
+        status: isSuper
+          ? "管理者権限（大）"
+          : assignedRole === "mini_admin"
+          ? "ミニ管理者です🛡️"
+          : "よろしくお願いします！",
+        color: tempWelcomeColor,
+        avatarImg: "",
+        role: assignedRole,
+        locked: false
+      };
+
+      const defaultRoom =
+        appState.rooms.zatsudan || Object.values(appState.rooms).find((r) => !r.isDM);
+
+      try {
+        await set(ref(db, `chat_app/users/${mySession.userId}`), userObj);
+        if (defaultRoom) {
+          await set(ref(db, `chat_app/roomMembers/${defaultRoom.id}/${mySession.userId}`), true);
+          currentRoomId = defaultRoom.id;
+        }
+        mySession.isAdmin = isSuper;
+        mySession.onboarded = true;
+        saveSession(mySession);
+        welcomeAdminInput.value = "";
+      } catch (err) {
+        welcomeError.textContent = "保存に失敗しました。通信環境をご確認ください。";
+      }
+    });
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatDateLabel(ts) {
+      const d = new Date(ts);
+      if (d.toDateString() === new Date().toDateString()) return "今日";
+      const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+      return `${d.getMonth() + 1}月${d.getDate()}日(${weekdays[d.getDay()]})`;
+    }
+
+    function renderLockState() {
+      if (!mySession.onboarded) {
+        lockedOverlay.classList.remove("show");
+        return;
+      }
+      const me = getUser(mySession.userId);
+      if (me.locked && me.role !== "super_admin") {
+        lockedOverlay.classList.add("show");
+      } else {
+        lockedOverlay.classList.remove("show");
+      }
+    }
+
+    function renderRoleBanner() {
+      navAdminBtn.classList.remove("admin-on", "mini-on");
+      roleBanner.className = "role-banner";
+      roleBannerBtns.innerHTML = "";
+
+      if (isSuperAdmin()) {
+        navAdminBtn.classList.add("admin-on");
+        roleBanner.classList.add("super");
+        roleBannerText.textContent = "👑 管理者権限（大）";
+
+        const usersBtn = document.createElement("button");
+        usersBtn.type = "button";
+        usersBtn.className = "mini-btn";
+        usersBtn.textContent = "👥 ユーザー管理";
+        usersBtn.addEventListener("click", openUsersAdminModal);
+
+        const debugBtn = document.createElement("button");
+        debugBtn.type = "button";
+        debugBtn.className = "mini-btn";
+        debugBtn.textContent = "🛠️ デバッグ";
+        debugBtn.addEventListener("click", openDebugModal);
+
+        const outBtn = document.createElement("button");
+        outBtn.type = "button";
+        outBtn.className = "mini-btn";
+        outBtn.textContent = "解除";
+        outBtn.addEventListener("click", logoutRole);
+
+        roleBannerBtns.appendChild(usersBtn);
+        roleBannerBtns.appendChild(debugBtn);
+        roleBannerBtns.appendChild(outBtn);
+      } else if (isMiniAdmin()) {
+        navAdminBtn.classList.add("mini-on");
+        roleBanner.classList.add("mini");
+        roleBannerText.textContent = "🛡️ ミニ管理者（参加中のみ退会可）";
+
+        const outBtn = document.createElement("button");
+        outBtn.type = "button";
+        outBtn.className = "mini-btn";
+        outBtn.textContent = "解除";
+        outBtn.addEventListener("click", logoutRole);
+
+        roleBannerBtns.appendChild(outBtn);
+      }
+    }
+
+    async function logoutRole() {
+      try {
+        await update(ref(db, `chat_app/users/${mySession.userId}`), { role: "member" });
+        mySession.isAdmin = false;
+        saveSession(mySession);
+      } catch (e) {}
+    }
+
+    function renderMyAvatars() {
+      const me = getUser(mySession.userId);
+      applyCircleAvatar(navMyAvatar, { imgData: me.avatarImg, color: me.color, label: me.name });
+      applyCircleAvatar(mobileMyAvatar, { imgData: me.avatarImg, color: me.color, label: me.name });
+    }
+
+    function getRoomMessages(roomId) {
+      return Object.values(appState.messages)
+        .filter((m) => m.roomId === roomId)
+        .sort((a, b) => a.createdAt - b.createdAt);
+    }
+
+    function renderTalkList() {
+      talkListEl.innerHTML = "";
+      const superMode = isSuperAdmin();
+      const roomsArr = Object.values(appState.rooms);
+
+      const visibleRooms = roomsArr
+        .filter((r) => {
+          const canSee = superMode || isMemberOfRoom(r.id, mySession.userId);
+          if (!canSee) return false;
+          const displayName = r.isDM ? getDmDisplayInfo(r).title : r.name;
+          return displayName.toLowerCase().includes(searchKeyword.toLowerCase());
+        })
+        .sort((a, b) => {
+          const aMsgs = getRoomMessages(a.id);
+          const bMsgs = getRoomMessages(b.id);
+          const aTs = aMsgs.length ? aMsgs[aMsgs.length - 1].createdAt : a.createdAt || 0;
+          const bTs = bMsgs.length ? bMsgs[bMsgs.length - 1].createdAt : b.createdAt || 0;
+          return bTs - aTs;
+        });
+
+      visibleRooms.forEach((room) => {
+        const roomMsgs = getRoomMessages(room.id);
+        const lastMsg = roomMsgs[roomMsgs.length - 1];
+        const isJoined = isMemberOfRoom(room.id, mySession.userId);
+        const dmInfo = room.isDM ? getDmDisplayInfo(room) : null;
+
+        const li = document.createElement("li");
+        li.className = "talk-item" + (room.id === currentRoomId ? " active" : "");
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar-circle group-avatar";
+        if (room.isDM) {
+          applyCircleAvatar(avatar, dmInfo);
+        } else {
+          applyCircleAvatar(avatar, { imgData: room.iconImg, color: room.color, label: room.name });
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "talk-meta";
+
+        const topRow = document.createElement("div");
+        topRow.className = "talk-top-row";
+
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "talk-name-wrap";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "talk-name";
+        nameEl.textContent = room.isDM ? dmInfo.title : room.name;
+        nameWrap.appendChild(nameEl);
+
+        if (room.isDM) {
+          const dmTag = document.createElement("span");
+          dmTag.className = "dm-badge";
+          dmTag.textContent = "個別";
+          nameWrap.appendChild(dmTag);
+        }
+
+        if (superMode && !isJoined) {
+          const badge = document.createElement("span");
+          badge.className = "audit-badge";
+          badge.textContent = "監査";
+          nameWrap.appendChild(badge);
+        }
+
+        const timeEl = document.createElement("div");
+        timeEl.className = "talk-time";
+        timeEl.textContent = lastMsg ? formatTime(lastMsg.createdAt) : "";
+
+        topRow.appendChild(nameWrap);
+        topRow.appendChild(timeEl);
+
+        const previewEl = document.createElement("div");
+        previewEl.className = "talk-preview";
+        if (lastMsg) {
+          if (lastMsg.type === "system") {
+            previewEl.textContent = lastMsg.text;
+          } else {
+            const sender = getUser(lastMsg.userId);
+            if (lastMsg.type === "stamp") {
+              previewEl.textContent = `${sender.name}: [スタンプ]`;
+            } else if (lastMsg.type === "image") {
+              previewEl.textContent = `${sender.name}: [写真]`;
+            } else {
+              previewEl.textContent = `${sender.name}: ${lastMsg.text}`;
+            }
+          }
+        } else {
+          previewEl.textContent = room.isDM ? "個別チャットを始めよう" : room.desc || "メッセージはまだありません";
+        }
+
+        meta.appendChild(topRow);
+        meta.appendChild(previewEl);
+
+        if (superMode && !room.isDM) {
+          const creds = document.createElement("div");
+          creds.className = "talk-admin-creds";
+          creds.textContent = `ID: ${room.id} / PW: ${room.pass}`;
+          meta.appendChild(creds);
+        }
+
+        li.appendChild(avatar);
+        li.appendChild(meta);
+
+        li.addEventListener("click", () => {
+          currentRoomId = room.id;
+          appEl.classList.add("mobile-chat-open");
+          markRoomAsRead(currentRoomId);
+          renderAll();
+        });
+
+        talkListEl.appendChild(li);
+      });
+    }
+
+    function countReaders(roomId, msgCreatedAt) {
+      const receipts = appState.readReceipts[roomId] || {};
+      let count = 0;
+      for (const [uid, readTs] of Object.entries(receipts)) {
+        if (uid !== mySession.userId && readTs >= msgCreatedAt) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    function renderChatRoom() {
+      const superMode = isSuperAdmin();
+      let activeRoom = appState.rooms[currentRoomId];
+      if (!activeRoom || (!superMode && !isMemberOfRoom(activeRoom.id, mySession.userId))) {
+        const fallback = Object.values(appState.rooms).find((r) => isMemberOfRoom(r.id, mySession.userId));
+        currentRoomId = fallback ? fallback.id : "";
+        activeRoom = fallback || null;
+      }
+
+      if (!activeRoom) {
+        headerGroupAvatar.innerHTML = "";
+        headerGroupAvatar.style.backgroundColor = "#94a3b8";
+        headerGroupAvatar.textContent = "💬";
+        chatRoomNameEl.textContent = "トーク未選択";
+        chatRoomDescEl.className = "chat-room-desc";
+        chatRoomDescEl.textContent = "「👤 個別」「🔑 参加」「＋ 作成」から始められます";
+        headerActions.style.display = "none";
+        chatForm.style.display = "none";
+        messagesContainer.innerHTML = "";
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "現在表示できるトークがありません。\n「👤 個別」「🔑 参加」「＋ 作成」からトークを始めましょう。";
+        messagesContainer.appendChild(empty);
+        return;
+      }
+
+      headerActions.style.display = "flex";
+      chatForm.style.display = "flex";
+
+      if (activeRoom.isDM) {
+        const dmInfo = getDmDisplayInfo(activeRoom);
+        applyCircleAvatar(headerGroupAvatar, dmInfo);
+        chatRoomNameEl.textContent = dmInfo.title;
+        chatRoomDescEl.className = "chat-room-desc";
+        chatRoomDescEl.textContent = dmInfo.desc;
+        roomMembersBtn.style.display = "none";
+        roomInfoBtn.style.display = "none";
+      } else {
+        roomMembersBtn.style.display = "inline-block";
+        roomInfoBtn.style.display = "inline-block";
+        applyCircleAvatar(headerGroupAvatar, {
+          imgData: activeRoom.iconImg,
+          color: activeRoom.color,
+          label: activeRoom.name
+        });
+        const memberCount = getRoomMemberIds(activeRoom.id).length;
+        chatRoomNameEl.textContent = `${activeRoom.name} (${memberCount})`;
+        if (superMode) {
+          chatRoomDescEl.className = "chat-room-desc admin-creds";
+          chatRoomDescEl.textContent = `🔑 ID: ${activeRoom.id} / パスワード: ${activeRoom.pass}`;
+        } else {
+          chatRoomDescEl.className = "chat-room-desc";
+          chatRoomDescEl.textContent = activeRoom.desc || `ID: ${activeRoom.id}`;
+        }
+      }
+
+      const roomMsgs = getRoomMessages(currentRoomId);
+      messagesContainer.innerHTML = "";
+
+      if (roomMsgs.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "トークを始めましょう！写真やスタンプも送れます✨";
+        messagesContainer.appendChild(empty);
+        return;
+      }
+
+      let lastDateStr = "";
+
+      roomMsgs.forEach((msg) => {
+        const dateStr = new Date(msg.createdAt).toDateString();
+        if (dateStr !== lastDateStr) {
+          const divider = document.createElement("div");
+          divider.className = "date-divider";
+          divider.textContent = formatDateLabel(msg.createdAt);
+          messagesContainer.appendChild(divider);
+          lastDateStr = dateStr;
+        }
+
+        if (msg.type === "system") {
+          const sys = document.createElement("div");
+          sys.className = "system-notice";
+          sys.textContent = msg.text;
+          messagesContainer.appendChild(sys);
+          return;
+        }
+
+        const isMine = msg.userId === mySession.userId;
+        const sender = getUser(msg.userId);
+
+        const row = document.createElement("div");
+        row.className = "msg-row" + (isMine ? " mine" : "");
+
+        if (!isMine) {
+          const av = document.createElement("div");
+          av.className = "avatar-circle msg-avatar";
+          applyCircleAvatar(av, { imgData: sender.avatarImg, color: sender.color, label: sender.name });
+          av.title = `${sender.name}のプロフィールを見る`;
+          av.addEventListener("click", () => openViewProfile(sender));
+          row.appendChild(av);
+        }
+
+        const body = document.createElement("div");
+        body.className = "msg-body";
+
+        if (!isMine) {
+          const senderEl = document.createElement("div");
+          senderEl.className = "msg-sender";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = sender.name;
+          senderEl.appendChild(nameSpan);
+          const rBadge = createRoleBadge(sender);
+          if (rBadge) senderEl.appendChild(rBadge);
+          body.appendChild(senderEl);
+        }
+
+        const bubbleRow = document.createElement("div");
+        bubbleRow.className = "msg-bubble-row";
+
+        if (msg.type === "stamp") {
+          const stampEl = document.createElement("div");
+          stampEl.className = "stamp-bubble";
+          stampEl.textContent = msg.text;
+          bubbleRow.appendChild(stampEl);
+        } else if (msg.type === "image" && msg.imageData?.startsWith("data:image/")) {
+          const photoWrap = document.createElement("div");
+          photoWrap.className = "photo-bubble";
+          const img = document.createElement("img");
+          img.src = msg.imageData;
+          img.alt = "送信された写真";
+          photoWrap.appendChild(img);
+          photoWrap.addEventListener("click", () => openLightbox(msg.imageData));
+          bubbleRow.appendChild(photoWrap);
+        } else {
+          const bubble = document.createElement("div");
+          bubble.className = "msg-bubble";
+          bubble.textContent = msg.text;
+          bubbleRow.appendChild(bubble);
+        }
+
+        const status = document.createElement("div");
+        status.className = "msg-status";
+
+        if (isMine) {
+          const readers = countReaders(currentRoomId, msg.createdAt);
+          if (readers > 0) {
+            const readEl = document.createElement("span");
+            readEl.className = "read-label";
+            readEl.textContent = readers === 1 ? "既読" : `既読 ${readers}`;
+            status.appendChild(readEl);
+          }
+        }
+
+        const timeEl = document.createElement("span");
+        timeEl.textContent = formatTime(msg.createdAt);
+        status.appendChild(timeEl);
+
+        bubbleRow.appendChild(status);
+
+        if (superMode) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "admin-del-msg-btn";
+          delBtn.textContent = "🗑️";
+          delBtn.title = "管理者権限でこのメッセージを削除";
+          delBtn.addEventListener("click", async () => {
+            await remove(ref(db, `chat_app/messages/${msg.id}`));
+          });
+          bubbleRow.appendChild(delBtn);
+        }
+
+        body.appendChild(bubbleRow);
+        row.appendChild(body);
+        messagesContainer.appendChild(row);
+      });
+
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function renderAll() {
+      renderWelcomeScreen();
+      renderLockState();
+      renderRoleBanner();
+      renderMyAvatars();
+      renderTalkList();
+      renderChatRoom();
+      if (membersModal.classList.contains("show")) renderRoomMembersModal();
+      if (usersAdminModal.classList.contains("show")) {
+        renderIssuedCodes();
+        renderAllUsersList();
+      }
+      if (debugModal.classList.contains("show")) openDebugModal();
+    }
+
+    async function postMessage({ type = "text", text = "", imageData = "" }) {
+      const me = getUser(mySession.userId);
+      if (me.locked && me.role !== "super_admin") return;
+      if (!currentRoomId) return;
+
+      const now = Date.now();
+      const msgId = "msg_" + now + "_" + Math.random().toString(36).slice(2, 6);
+      await set(ref(db, `chat_app/messages/${msgId}`), {
+        id: msgId,
+        roomId: currentRoomId,
+        userId: mySession.userId,
+        type,
+        text,
+        imageData,
+        createdAt: now
+      });
+
+      if (isMemberOfRoom(currentRoomId, mySession.userId)) {
+        pendingReadTs[currentRoomId] = now;
+        await set(ref(db, `chat_app/readReceipts/${currentRoomId}/${mySession.userId}`), now);
+      }
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      msgInput.value = "";
+      msgInput.style.height = "auto";
+      await postMessage({ type: "text", text });
+    });
+
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    msgInput.addEventListener("input", () => {
+      msgInput.style.height = "auto";
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 110) + "px";
+    });
+
+    photoBtn.addEventListener("click", () => photoInput.click());
+    photoInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImage(file, 680, 0.72);
+        await postMessage({ type: "image", imageData: compressed });
+      } catch (err) {
+        alert("画像の読み込みに失敗しました。");
+      } finally {
+        photoInput.value = "";
+      }
+    });
+
+    STAMPS.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stamp-btn";
+      btn.textContent = s;
+      btn.addEventListener("click", async () => {
+        stampPicker.classList.remove("show");
+        await postMessage({ type: "stamp", text: s });
+      });
+      stampPicker.appendChild(btn);
+    });
+
+    stampToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stampPicker.classList.toggle("show");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!stampPicker.contains(e.target) && e.target !== stampToggleBtn) {
+        stampPicker.classList.remove("show");
+      }
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchKeyword = e.target.value;
+      renderTalkList();
+    });
+
+    backBtn.addEventListener("click", () => {
+      appEl.classList.remove("mobile-chat-open");
+    });
+
+    // --- 自分のプロフィール編集 ---
+    const profileModal = document.getElementById("profileModal");
+    const editAvatarPreview = document.getElementById("editAvatarPreview");
+    const avatarFileInput = document.getElementById("avatarFileInput");
+    const colorDotsEl = document.getElementById("colorDots");
+    const editNameInput = document.getElementById("editNameInput");
+    const editStatusInput = document.getElementById("editStatusInput");
+
+    let tempAvatarImg = "";
+    let tempColor = COLORS[0];
+
+    function renderProfilePreview() {
+      applyCircleAvatar(editAvatarPreview, {
+        imgData: tempAvatarImg,
+        color: tempColor,
+        label: editNameInput.value.trim() || "名"
+      });
+      renderColorDots(colorDotsEl, tempColor, (c) => {
+        tempColor = c;
+        renderProfilePreview();
+      });
+    }
+
+    function openProfileEditor() {
+      const me = getUser(mySession.userId);
+      if (me.locked && me.role !== "super_admin") return;
+      tempAvatarImg = me.avatarImg || "";
+      tempColor = me.color || COLORS[0];
+      editNameInput.value = me.name;
+      editStatusInput.value = me.status || "";
+      renderProfilePreview();
+      profileModal.classList.add("show");
+    }
+
+    navMyAvatar.addEventListener("click", openProfileEditor);
+    mobileMyAvatar.addEventListener("click", openProfileEditor);
+    editNameInput.addEventListener("input", renderProfilePreview);
+
+    document.getElementById("uploadAvatarBtn").addEventListener("click", () => avatarFileInput.click());
+    avatarFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        tempAvatarImg = await compressImage(file, 220, 0.78);
+        renderProfilePreview();
+      } catch (err) {
+        alert("画像の読み込みに失敗しました。");
+      } finally {
+        avatarFileInput.value = "";
+      }
+    });
+
+    document.getElementById("clearAvatarBtn").addEventListener("click", () => {
+      tempAvatarImg = "";
+      renderProfilePreview();
+    });
+
+    document.getElementById("cancelProfileBtn").addEventListener("click", () => {
+      profileModal.classList.remove("show");
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const newName = editNameInput.value.trim();
+      if (!newName) return;
+      await update(ref(db, `chat_app/users/${mySession.userId}`), {
+        name: newName,
+        status: editStatusInput.value.trim(),
+        color: tempColor,
+        avatarImg: tempAvatarImg
+      });
+      profileModal.classList.remove("show");
+    });
+
+    // --- 相手のプロフィール表示＆個別チャット ---
+    const viewProfileModal = document.getElementById("viewProfileModal");
+    const startDmFromProfileBtn = document.getElementById("startDmFromProfileBtn");
+    let viewingUserId = "";
+
+    function openViewProfile(user) {
+      viewingUserId = user.id;
+      applyCircleAvatar(document.getElementById("viewAvatar"), {
+        imgData: user.avatarImg,
+        color: user.color,
+        label: user.name
+      });
+      document.getElementById("viewName").textContent = user.name;
+      const badgeHost = document.getElementById("viewRoleBadge");
+      badgeHost.innerHTML = "";
+      const b = createRoleBadge(user);
+      if (b) badgeHost.appendChild(b);
+      document.getElementById("viewStatus").textContent = user.status || "ひとことは設定されていません";
+      startDmFromProfileBtn.style.display = user.id === mySession.userId ? "none" : "inline-block";
+      viewProfileModal.classList.add("show");
+    }
+
+    document.getElementById("closeViewProfileBtn").addEventListener("click", () => {
+      viewProfileModal.classList.remove("show");
+    });
+
+    startDmFromProfileBtn.addEventListener("click", async () => {
+      if (!viewingUserId) return;
+      viewProfileModal.classList.remove("show");
+      await startDirectChat(viewingUserId);
+    });
+
+    // --- 個別チャット（1対1） ---
+    const dmPickerModal = document.getElementById("dmPickerModal");
+    const dmUsersList = document.getElementById("dmUsersList");
+
+    async function startDirectChat(targetUserId) {
+      const me = getUser(mySession.userId);
+      if (me.locked && me.role !== "super_admin") return;
+      if (!targetUserId || targetUserId === mySession.userId) return;
+
+      const pair = [mySession.userId, targetUserId].sort();
+      const dmId = `dm_${pair[0]}__${pair[1]}`;
+
+      if (!appState.rooms[dmId]) {
+        await set(ref(db, `chat_app/rooms/${dmId}`), {
+          id: dmId,
+          pass: "",
+          name: "個別チャット",
+          desc: "",
+          color: "#06c755",
+          iconImg: "",
+          ownerId: mySession.userId,
+          isDM: true,
+          createdAt: Date.now()
+        });
+        await set(ref(db, `chat_app/roomMembers/${dmId}`), {
+          [pair[0]]: true,
+          [pair[1]]: true
+        });
+      }
+
+      currentRoomId = dmId;
+      appEl.classList.add("mobile-chat-open");
+      dmPickerModal.classList.remove("show");
+      membersModal.classList.remove("show");
+      markRoomAsRead(currentRoomId);
+      renderAll();
+    }
+
+    function openDmPicker() {
+      const me = getUser(mySession.userId);
+      if (me.locked && me.role !== "super_admin") return;
+      dmUsersList.innerHTML = "";
+      const others = Object.values(appState.users).filter((u) => u.id !== mySession.userId);
+
+      if (others.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.fontSize = "0.85rem";
+        empty.style.color = "#6b7280";
+        empty.textContent = "まだ他のユーザーがいません。";
+        dmUsersList.appendChild(empty);
+      } else {
+        others.forEach((u) => {
+          const row = document.createElement("div");
+          row.className = "user-row";
+
+          const left = document.createElement("div");
+          left.className = "user-row-left";
+          const av = document.createElement("div");
+          av.className = "avatar-circle user-row-avatar";
+          applyCircleAvatar(av, { imgData: u.avatarImg, color: u.color, label: u.name });
+
+          const info = document.createElement("div");
+          info.className = "user-row-info";
+          const nameLine = document.createElement("div");
+          nameLine.className = "user-row-name";
+          const nSpan = document.createElement("span");
+          nSpan.textContent = u.name;
+          nameLine.appendChild(nSpan);
+          const rBadge = createRoleBadge(u);
+          if (rBadge) nameLine.appendChild(rBadge);
+
+          const sub = document.createElement("div");
+          sub.className = "user-row-sub";
+          sub.textContent = u.status || "ひとことなし";
+
+          info.appendChild(nameLine);
+          info.appendChild(sub);
+          left.appendChild(av);
+          left.appendChild(info);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "act-btn add";
+          btn.textContent = "💬 チャットする";
+          btn.addEventListener("click", () => startDirectChat(u.id));
+
+          row.appendChild(left);
+          row.appendChild(btn);
+          dmUsersList.appendChild(row);
+        });
+      }
+
+      dmPickerModal.classList.add("show");
+    }
+
+    document.getElementById("navDmBtn").addEventListener("click", openDmPicker);
+    document.getElementById("listDmBtn").addEventListener("click", openDmPicker);
+    document.getElementById("closeDmPickerBtn").addEventListener("click", () => {
+      dmPickerModal.classList.remove("show");
+    });
+
+    // --- グループ作成 ---
+    const createModal = document.getElementById("createModal");
+    const createAvatarPreview = document.getElementById("createAvatarPreview");
+    const createIconFileInput = document.getElementById("createIconFileInput");
+    const createColorDotsEl = document.getElementById("createColorDots");
+    const createNameInput = document.getElementById("createNameInput");
+    const createIdInput = document.getElementById("createIdInput");
+    const createPassInput = document.getElementById("createPassInput");
+    const createDescInput = document.getElementById("createDescInput");
+    const createError = document.getElementById("createError");
+
+    let tempCreateIconImg = "";
+    let tempCreateColor = COLORS[0];
+
+    function renderCreatePreview() {
+      applyCircleAvatar(createAvatarPreview, {
+        imgData: tempCreateIconImg,
+        color: tempCreateColor,
+        label: createNameInput.value.trim() || "G"
+      });
+      renderColorDots(createColorDotsEl, tempCreateColor, (c) => {
+        tempCreateColor = c;
+        renderCreatePreview();
+      });
+    }
+
+    function openCreateModal() {
+      const me = getUser(mySession.userId);
+      if (me.locked && me.role !== "super_admin") return;
+      tempCreateIconImg = "";
+      tempCreateColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+      createNameInput.value = "";
+      createIdInput.value = "grp" + Math.floor(100 + Math.random() * 900);
+      createPassInput.value = "";
+      createDescInput.value = "";
+      createError.textContent = "";
+      renderCreatePreview();
+      createModal.classList.add("show");
+      createNameInput.focus();
+    }
+
+    createNameInput.addEventListener("input", renderCreatePreview);
+    document.getElementById("uploadCreateIconBtn").addEventListener("click", () => createIconFileInput.click());
+    createIconFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        tempCreateIconImg = await compressImage(file, 220, 0.78);
+        renderCreatePreview();
+      } catch (err) {
+        alert("画像の読み込みに失敗しました。");
+      } finally {
+        createIconFileInput.value = "";
+      }
+    });
+    document.getElementById("clearCreateIconBtn").addEventListener("click", () => {
+      tempCreateIconImg = "";
+      renderCreatePreview();
+    });
+
+    document.getElementById("navCreateBtn").addEventListener("click", openCreateModal);
+    document.getElementById("listCreateBtn").addEventListener("click", openCreateModal);
+    document.getElementById("cancelCreateBtn").addEventListener("click", () => {
+      createModal.classList.remove("show");
+    });
+
+    document.getElementById("saveCreateBtn").addEventListener("click", async () => {
+      const name = createNameInput.value.trim();
+      const id = createIdInput.value.trim();
+      const pass = createPassInput.value.trim();
+      const desc = createDescInput.value.trim();
+
+      if (!name || !id || !pass) {
+        createError.textContent = "グループ名・グループID・パスワードを入力してください。";
+        return;
+      }
+      if (/[.#$\[\]\/]/.test(id)) {
+        createError.textContent = "グループIDに . # $ [ ] / は使えません。";
+        return;
+      }
+      if (appState.rooms[id]) {
+        createError.textContent = "そのグループIDはすでに使われています。";
+        return;
+      }
+
+      await set(ref(db, `chat_app/rooms/${id}`), {
+        id,
+        pass,
+        name,
+        desc,
+        color: tempCreateColor,
+        iconImg: tempCreateIconImg,
+        ownerId: mySession.userId,
+        isDM: false,
+        createdAt: Date.now()
+      });
+      await set(ref(db, `chat_app/roomMembers/${id}/${mySession.userId}`), true);
+
+      currentRoomId = id;
+      appEl.classList.add("mobile-chat-open");
+      createModal.classList.remove("show");
+    });
+
+    // --- IDとパスワードで参加 ---
+    const joinModal = document.getElementById("joinModal");
+    const joinIdInput = document.getElementById("joinIdInput");
+    const joinPassInput = document.getElementById("joinPassInput");
+    const joinError = document.getElementById("joinError");
+
+    function openJoinModal() {
+      const me = getUser(mySession.userId);
+      if (me.locked && me.role !== "super_admin") return;
+      joinIdInput.value = "";
+      joinPassInput.value = "";
+      joinError.textContent = "";
+      joinModal.classList.add("show");
+      joinIdInput.focus();
+    }
+
+    document.getElementById("navJoinBtn").addEventListener("click", openJoinModal);
+    document.getElementById("listJoinBtn").addEventListener("click", openJoinModal);
+    document.getElementById("cancelJoinBtn").addEventListener("click", () => {
+      joinModal.classList.remove("show");
+    });
+
+    document.getElementById("submitJoinBtn").addEventListener("click", async () => {
+      const id = joinIdInput.value.trim();
+      const pass = joinPassInput.value.trim();
+      if (!id || !pass) {
+        joinError.textContent = "グループIDとパスワードを入力してください。";
+        return;
+      }
+
+      const target = appState.rooms[id];
+      if (!target || target.isDM) {
+        joinError.textContent = "そのグループIDは見つかりませんでした。";
+        return;
+      }
+      if (target.pass !== pass) {
+        joinError.textContent = "パスワードが違います。";
+        return;
+      }
+
+      if (!isMemberOfRoom(target.id, mySession.userId)) {
+        await set(ref(db, `chat_app/roomMembers/${target.id}/${mySession.userId}`), true);
+        const sysId = "sys_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+        await set(ref(db, `chat_app/messages/${sysId}`), {
+          id: sysId,
+          roomId: target.id,
+          userId: mySession.userId,
+          type: "system",
+          text: `${getUser(mySession.userId).name} さんが参加しました`,
+          createdAt: Date.now()
+        });
+      }
+
+      currentRoomId = target.id;
+      appEl.classList.add("mobile-chat-open");
+      joinModal.classList.remove("show");
+      markRoomAsRead(currentRoomId);
+    });
+
+    // --- グループ情報＆編集 ---
+    const infoModal = document.getElementById("infoModal");
+    const editRoomSection = document.getElementById("editRoomSection");
+    const editRoomAvatarPreview = document.getElementById("editRoomAvatarPreview");
+    const editRoomIconFileInput = document.getElementById("editRoomIconFileInput");
+    const editRoomColorDots = document.getElementById("editRoomColorDots");
+    const editRoomNameInput = document.getElementById("editRoomNameInput");
+    const editRoomDescInput = document.getElementById("editRoomDescInput");
+    const saveRoomEditBtn = document.getElementById("saveRoomEditBtn");
+
+    let tempEditRoomImg = "";
+    let tempEditRoomColor = COLORS[0];
+
+    function renderEditRoomPreview() {
+      applyCircleAvatar(editRoomAvatarPreview, {
+        imgData: tempEditRoomImg,
+        color: tempEditRoomColor,
+        label: editRoomNameInput.value.trim() || "G"
+      });
+      renderColorDots(editRoomColorDots, tempEditRoomColor, (c) => {
+        tempEditRoomColor = c;
+        renderEditRoomPreview();
+      });
+    }
+
+    document.getElementById("roomInfoBtn").addEventListener("click", () => {
+      const room = appState.rooms[currentRoomId];
+      if (!room || room.isDM) return;
+      const canManage = isSuperAdmin() || room.ownerId === mySession.userId;
+
+      document.getElementById("infoId").textContent = room.id;
+      document.getElementById("infoPass").textContent = canManage
+        ? room.pass
+        : "****（管理者または作成者のみ表示）";
+
+      if (canManage) {
+        editRoomSection.style.display = "block";
+        saveRoomEditBtn.style.display = "inline-block";
+        tempEditRoomImg = room.iconImg || "";
+        tempEditRoomColor = room.color || COLORS[0];
+        editRoomNameInput.value = room.name;
+        editRoomDescInput.value = room.desc || "";
+        renderEditRoomPreview();
+      } else {
+        editRoomSection.style.display = "none";
+        saveRoomEditBtn.style.display = "none";
+      }
+
+      infoModal.classList.add("show");
+    });
+
+    editRoomNameInput.addEventListener("input", renderEditRoomPreview);
+    document.getElementById("uploadEditRoomIconBtn").addEventListener("click", () => editRoomIconFileInput.click());
+    editRoomIconFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        tempEditRoomImg = await compressImage(file, 220, 0.78);
+        renderEditRoomPreview();
+      } catch (err) {
+        alert("画像の読み込みに失敗しました。");
+      } finally {
+        editRoomIconFileInput.value = "";
+      }
+    });
+    document.getElementById("clearEditRoomIconBtn").addEventListener("click", () => {
+      tempEditRoomImg = "";
+      renderEditRoomPreview();
+    });
+    document.getElementById("closeInfoBtn").addEventListener("click", () => {
+      infoModal.classList.remove("show");
+    });
+    saveRoomEditBtn.addEventListener("click", async () => {
+      const newName = editRoomNameInput.value.trim();
+      if (!newName) return;
+      await update(ref(db, `chat_app/rooms/${currentRoomId}`), {
+        name: newName,
+        desc: editRoomDescInput.value.trim(),
+        color: tempEditRoomColor,
+        iconImg: tempEditRoomImg
+      });
+      infoModal.classList.remove("show");
+    });
+
+    // --- メンバー一覧＆強制追加＆退会 ---
+    const membersModal = document.getElementById("membersModal");
+    const roomMembersList = document.getElementById("roomMembersList");
+    const membersModalTitle = document.getElementById("membersModalTitle");
+    const membersModalNote = document.getElementById("membersModalNote");
+    const forceAddBox = document.getElementById("forceAddBox");
+    const forceAddUsersList = document.getElementById("forceAddUsersList");
+
+    async function forceAddUserToRoom(roomId, targetUserId) {
+      const room = appState.rooms[roomId];
+      const target = appState.users[targetUserId];
+      if (!room || room.isDM || !target) return;
+      if (!isSuperAdmin() && room.ownerId !== mySession.userId) return;
+
+      await set(ref(db, `chat_app/roomMembers/${roomId}/${targetUserId}`), true);
+      const sysId = "sys_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      await set(ref(db, `chat_app/messages/${sysId}`), {
+        id: sysId,
+        roomId,
+        userId: mySession.userId,
+        type: "system",
+        text: `${target.name} さんがグループに強制追加されました`,
+        createdAt: Date.now()
+      });
+    }
+
+    async function kickUserFromRoom(roomId, targetUserId) {
+      const room = appState.rooms[roomId];
+      const actor = getUser(mySession.userId);
+      const target = getUser(targetUserId);
+      if (!room || room.isDM || !actor || !target) return;
+
+      if (target.role === "super_admin") {
+        alert("管理者権限（大）を持つユーザーは退会させられません。");
+        return;
+      }
+
+      const actorIsSuper = isSuperAdmin();
+      const actorIsMini = actor.role === "mini_admin" && isMemberOfRoom(roomId, actor.id);
+
+      if (!actorIsSuper && !actorIsMini) return;
+      if (actorIsMini && target.role !== "member") {
+        alert("ミニ管理者が退会させられるのは一般メンバーのみです。");
+        return;
+      }
+
+      await remove(ref(db, `chat_app/roomMembers/${roomId}/${targetUserId}`));
+      const sysId = "sys_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      await set(ref(db, `chat_app/messages/${sysId}`), {
+        id: sysId,
+        roomId,
+        userId: actor.id,
+        type: "system",
+        text: `${target.name} さんがグループから退会させられました`,
+        createdAt: Date.now()
+      });
+    }
+
+    async function toggleLockUser(targetUserId) {
+      if (!isSuperAdmin()) return;
+      const target = appState.users[targetUserId];
+      if (!target || target.role === "super_admin") return;
+      await update(ref(db, `chat_app/users/${targetUserId}`), { locked: !target.locked });
+    }
+
+    async function toggleMiniAdminRole(targetUserId) {
+      if (!isSuperAdmin()) return;
+      const target = appState.users[targetUserId];
+      if (!target || target.role === "super_admin") return;
+      await update(ref(db, `chat_app/users/${targetUserId}`), {
+        role: target.role === "mini_admin" ? "member" : "mini_admin"
+      });
+    }
+
+    function renderRoomMembersModal() {
+      const room = appState.rooms[currentRoomId];
+      if (!room || room.isDM) return;
+      const memberIds = getRoomMemberIds(room.id);
+      membersModalTitle.textContent = `👥 ${room.name} のメンバー（${memberIds.length}人）`;
+
+      const superMode = isSuperAdmin();
+      const miniMode = isMiniAdmin() && isMemberOfRoom(room.id, mySession.userId);
+      const canForceAdd = superMode || room.ownerId === mySession.userId;
+
+      if (superMode) {
+        membersModalNote.textContent = "👑 管理者権限（大）：メンバーの強制追加、退会、ロック設定ができます。";
+      } else if (miniMode) {
+        membersModalNote.textContent = "🛡️ ミニ管理者：参加中のこのグループで一般メンバーを退会させられます（管理者（大）は退会不可）。";
+      } else {
+        membersModalNote.textContent = "アイコンをタップするとプロフィール確認や個別チャットができます。";
+      }
+
+      roomMembersList.innerHTML = "";
+      memberIds.forEach((uid) => {
+        const u = getUser(uid);
+        const row = document.createElement("div");
+        row.className = "user-row";
+
+        const left = document.createElement("div");
+        left.className = "user-row-left";
+
+        const av = document.createElement("div");
+        av.className = "avatar-circle user-row-avatar";
+        applyCircleAvatar(av, { imgData: u.avatarImg, color: u.color, label: u.name });
+        av.style.cursor = "pointer";
+        av.addEventListener("click", () => {
+          membersModal.classList.remove("show");
+          openViewProfile(u);
+        });
+
+        const info = document.createElement("div");
+        info.className = "user-row-info";
+
+        const nameLine = document.createElement("div");
+        nameLine.className = "user-row-name";
+        const nSpan = document.createElement("span");
+        nSpan.textContent = u.name + (u.id === mySession.userId ? "（あなた）" : "");
+        nameLine.appendChild(nSpan);
+
+        const rBadge = createRoleBadge(u);
+        if (rBadge) nameLine.appendChild(rBadge);
+        if (u.locked) {
+          const lTag = document.createElement("span");
+          lTag.className = "role-tag locked";
+          lTag.textContent = "🔒 ロック中";
+          nameLine.appendChild(lTag);
+        }
+
+        const sub = document.createElement("div");
+        sub.className = "user-row-sub";
+        sub.textContent = u.status || "ひとことなし";
+
+        info.appendChild(nameLine);
+        info.appendChild(sub);
+        left.appendChild(av);
+        left.appendChild(info);
+
+        const actions = document.createElement("div");
+        actions.className = "user-row-actions";
+
+        if (u.id !== mySession.userId) {
+          const dmBtn = document.createElement("button");
+          dmBtn.type = "button";
+          dmBtn.className = "act-btn mini";
+          dmBtn.textContent = "💬 個別";
+          dmBtn.addEventListener("click", () => startDirectChat(u.id));
+          actions.appendChild(dmBtn);
+        }
+
+        if (u.role === "super_admin") {
+          const prot = document.createElement("span");
+          prot.className = "role-tag super";
+          prot.textContent = "退会不可";
+          actions.appendChild(prot);
+        } else if (superMode && u.id !== mySession.userId) {
+          const kickBtn = document.createElement("button");
+          kickBtn.type = "button";
+          kickBtn.className = "act-btn kick";
+          kickBtn.textContent = "🚪 退会させる";
+          kickBtn.addEventListener("click", () => kickUserFromRoom(room.id, u.id));
+
+          const lockBtn = document.createElement("button");
+          lockBtn.type = "button";
+          lockBtn.className = "act-btn " + (u.locked ? "unlock" : "lock");
+          lockBtn.textContent = u.locked ? "🔓 ロック解除" : "🔒 ロック";
+          lockBtn.addEventListener("click", () => toggleLockUser(u.id));
+
+          actions.appendChild(kickBtn);
+          actions.appendChild(lockBtn);
+        } else if (miniMode && u.id !== mySession.userId && u.role === "member") {
+          const kickBtn = document.createElement("button");
+          kickBtn.type = "button";
+          kickBtn.className = "act-btn kick";
+          kickBtn.textContent = "🚪 退会させる";
+          kickBtn.addEventListener("click", () => kickUserFromRoom(room.id, u.id));
+          actions.appendChild(kickBtn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(actions);
+        roomMembersList.appendChild(row);
+      });
+
+      if (canForceAdd) {
+        forceAddBox.style.display = "block";
+        forceAddUsersList.innerHTML = "";
+        const nonMembers = Object.values(appState.users).filter((u) => !memberIds.includes(u.id));
+
+        if (nonMembers.length === 0) {
+          const allIn = document.createElement("div");
+          allIn.style.fontSize = "0.8rem";
+          allIn.style.color = "#166534";
+          allIn.textContent = "すべてのユーザーがすでにこのグループに参加しています。";
+          forceAddUsersList.appendChild(allIn);
+        } else {
+          nonMembers.forEach((u) => {
+            const row = document.createElement("div");
+            row.className = "user-row";
+
+            const left = document.createElement("div");
+            left.className = "user-row-left";
+            const av = document.createElement("div");
+            av.className = "avatar-circle user-row-avatar";
+            applyCircleAvatar(av, { imgData: u.avatarImg, color: u.color, label: u.name });
+
+            const info = document.createElement("div");
+            info.className = "user-row-info";
+            const nameLine = document.createElement("div");
+            nameLine.className = "user-row-name";
+            const nSpan = document.createElement("span");
+            nSpan.textContent = u.name;
+            nameLine.appendChild(nSpan);
+            const rBadge = createRoleBadge(u);
+            if (rBadge) nameLine.appendChild(rBadge);
+
+            info.appendChild(nameLine);
+            left.appendChild(av);
+            left.appendChild(info);
+
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "act-btn add";
+            addBtn.textContent = "➕ 強制追加";
+            addBtn.addEventListener("click", () => forceAddUserToRoom(room.id, u.id));
+
+            row.appendChild(left);
+            row.appendChild(addBtn);
+            forceAddUsersList.appendChild(row);
+          });
+        }
+      } else {
+        forceAddBox.style.display = "none";
+      }
+    }
+
+    roomMembersBtn.addEventListener("click", () => {
+      renderRoomMembersModal();
+      membersModal.classList.add("show");
+    });
+    document.getElementById("closeMembersBtn").addEventListener("click", () => {
+      membersModal.classList.remove("show");
+    });
+
+    // --- ユーザー管理＆ミニ管理者コード発行 ---
+    const usersAdminModal = document.getElementById("usersAdminModal");
+    const issuedCodesList = document.getElementById("issuedCodesList");
+    const allUsersList = document.getElementById("allUsersList");
+
+    function renderIssuedCodes() {
+      issuedCodesList.innerHTML = "";
+      const codes = Object.values(appState.miniAdminCodes || {}).filter((c) => c.active);
+      if (codes.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.fontSize = "0.78rem";
+        empty.style.color = "#0369a1";
+        empty.style.marginTop = "6px";
+        empty.textContent = "まだ発行されたミニ管理者コードはありません。";
+        issuedCodesList.appendChild(empty);
+        return;
+      }
+
+      codes.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "issued-code-row";
+
+        const codeSpan = document.createElement("span");
+        codeSpan.className = "issued-code-val";
+        codeSpan.textContent = item.code;
+
+        const btns = document.createElement("div");
+        btns.style.display = "flex";
+        btns.style.gap = "5px";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "mini-btn";
+        copyBtn.textContent = "📋 コピー";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(item.code);
+            copyBtn.textContent = "✅ コピー済";
+            setTimeout(() => (copyBtn.textContent = "📋 コピー"), 1500);
+          } catch (e) {}
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "act-btn kick";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", async () => {
+          await remove(ref(db, `chat_app/miniAdminCodes/${item.code}`));
+        });
+
+        btns.appendChild(copyBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(codeSpan);
+        row.appendChild(btns);
+        issuedCodesList.appendChild(row);
+      });
+    }
+
+    function renderAllUsersList() {
+      allUsersList.innerHTML = "";
+
+      Object.values(appState.users).forEach((u) => {
+        const row = document.createElement("div");
+        row.className = "user-row";
+
+        const left = document.createElement("div");
+        left.className = "user-row-left";
+
+        const av = document.createElement("div");
+        av.className = "avatar-circle user-row-avatar";
+        applyCircleAvatar(av, { imgData: u.avatarImg, color: u.color, label: u.name });
+
+        const info = document.createElement("div");
+        info.className = "user-row-info";
+
+        const nameLine = document.createElement("div");
+        nameLine.className = "user-row-name";
+        const nSpan = document.createElement("span");
+        nSpan.textContent = u.name + (u.id === mySession.userId ? "（あなた）" : "");
+        nameLine.appendChild(nSpan);
+
+        const rBadge = createRoleBadge(u);
+        if (rBadge) nameLine.appendChild(rBadge);
+        if (u.locked) {
+          const lTag = document.createElement("span");
+          lTag.className = "role-tag locked";
+          lTag.textContent = "🔒 ロック中";
+          nameLine.appendChild(lTag);
+        }
+
+        const joinedNames = Object.values(appState.rooms)
+          .filter((r) => !r.isDM && isMemberOfRoom(r.id, u.id))
+          .map((r) => r.name)
+          .join(", ");
+
+        const sub = document.createElement("div");
+        sub.className = "user-row-sub";
+        sub.textContent = `参加グループ: ${joinedNames || "なし"}`;
+
+        info.appendChild(nameLine);
+        info.appendChild(sub);
+        left.appendChild(av);
+        left.appendChild(info);
+
+        const actions = document.createElement("div");
+        actions.className = "user-row-actions";
+
+        if (u.role !== "super_admin") {
+          const lockBtn = document.createElement("button");
+          lockBtn.type = "button";
+          lockBtn.className = "act-btn " + (u.locked ? "unlock" : "lock");
+          lockBtn.textContent = u.locked ? "🔓 ロック解除" : "🔒 ロック";
+          lockBtn.addEventListener("click", () => toggleLockUser(u.id));
+
+          const roleBtn = document.createElement("button");
+          roleBtn.type = "button";
+          roleBtn.className = "act-btn " + (u.role === "mini_admin" ? "neutral" : "mini");
+          roleBtn.textContent = u.role === "mini_admin" ? "ミニ管理者解除" : "🛡️ ミニ管理者にする";
+          roleBtn.addEventListener("click", () => toggleMiniAdminRole(u.id));
+
+          actions.appendChild(lockBtn);
+          actions.appendChild(roleBtn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(actions);
+        allUsersList.appendChild(row);
+      });
+    }
+
+    function openUsersAdminModal() {
+      if (!isSuperAdmin()) return;
+      renderIssuedCodes();
+      renderAllUsersList();
+      usersAdminModal.classList.add("show");
+    }
+
+    document.getElementById("issueMiniCodeBtn").addEventListener("click", async () => {
+      if (!isSuperAdmin()) return;
+      const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+      const newCode = `MINI-${rand}`;
+      await set(ref(db, `chat_app/miniAdminCodes/${newCode}`), {
+        code: newCode,
+        active: true,
+        createdAt: Date.now()
+      });
+    });
+
+    document.getElementById("closeUsersAdminBtn").addEventListener("click", () => {
+      usersAdminModal.classList.remove("show");
+    });
+
+    // --- 管理者コード入力モーダル ---
+    const adminLoginModal = document.getElementById("adminLoginModal");
+    const adminPassInput = document.getElementById("adminPassInput");
+    const adminError = document.getElementById("adminError");
+
+    function openAdminLoginModal() {
+      if (isSuperAdmin()) {
+        openUsersAdminModal();
+        return;
+      }
+      adminPassInput.value = "";
+      adminError.textContent = "";
+      adminLoginModal.classList.add("show");
+      adminPassInput.focus();
+    }
+
+    navAdminBtn.addEventListener("click", openAdminLoginModal);
+    document.getElementById("mobileAdminBtn").addEventListener("click", openAdminLoginModal);
+    document.getElementById("lockedSwitchBtn").addEventListener("click", () => {
+      adminPassInput.value = "";
+      adminError.textContent = "";
+      adminLoginModal.classList.add("show");
+    });
+    document.getElementById("cancelAdminBtn").addEventListener("click", () => {
+      adminLoginModal.classList.remove("show");
+    });
+
+    document.getElementById("submitAdminBtn").addEventListener("click", async () => {
+      const code = adminPassInput.value;
+
+      if (verifyAdminCode(code)) {
+        await update(ref(db, `chat_app/users/${mySession.userId}`), {
+          role: "super_admin",
+          locked: false
+        });
+        mySession.isAdmin = true;
+        mySession.onboarded = true;
+        saveSession(mySession);
+        adminPassInput.value = "";
+        adminLoginModal.classList.remove("show");
+        openUsersAdminModal();
+      } else if (verifyMiniAdminCode(code, appState)) {
+        await update(ref(db, `chat_app/users/${mySession.userId}`), {
+          role: "mini_admin"
+        });
+        mySession.isAdmin = false;
+        mySession.onboarded = true;
+        saveSession(mySession);
+        adminPassInput.value = "";
+        adminLoginModal.classList.remove("show");
+      } else {
+        adminError.textContent = "管理者コードが違います。";
+      }
+    });
+
+    adminPassInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("submitAdminBtn").click();
+      }
+    });
+
+    // --- デバッグ確認 ---
+    const debugModal = document.getElementById("debugModal");
+    const debugShortenImages = document.getElementById("debugShortenImages");
+    const debugJsonPre = document.getElementById("debugJsonPre");
+
+    function buildDebugJsonText() {
+      const shorten = debugShortenImages.checked;
+      const cloned = JSON.parse(JSON.stringify(appState));
+
+      if (shorten) {
+        Object.values(cloned.users).forEach((u) => {
+          if (u.avatarImg) u.avatarImg = `[画像データ: 約${Math.round(u.avatarImg.length / 1024)}KB]`;
+        });
+        Object.values(cloned.rooms).forEach((r) => {
+          if (r.iconImg) r.iconImg = `[画像データ: 約${Math.round(r.iconImg.length / 1024)}KB]`;
+        });
+        Object.values(cloned.messages).forEach((m) => {
+          if (m.imageData) m.imageData = `[画像データ: 約${Math.round(m.imageData.length / 1024)}KB]`;
+        });
+      }
+      return JSON.stringify(cloned, null, 2);
+    }
+
+    function openDebugModal() {
+      if (!isSuperAdmin()) return;
+      const roomsArr = Object.values(appState.rooms);
+      const msgsArr = Object.values(appState.messages);
+      const usersArr = Object.values(appState.users);
+
+      const statsEl = document.getElementById("debugStats");
+      statsEl.innerHTML = "";
+      [
+        { num: roomsArr.length, label: "トーク数" },
+        { num: msgsArr.length, label: "メッセージ数" },
+        { num: usersArr.length, label: "ユーザー数" }
+      ].forEach((s) => {
+        const box = document.createElement("div");
+        box.className = "stat-box";
+        const n = document.createElement("div");
+        n.className = "stat-num";
+        n.textContent = s.num;
+        const l = document.createElement("div");
+        l.className = "stat-label";
+        l.textContent = s.label;
+        box.appendChild(n);
+        box.appendChild(l);
+        statsEl.appendChild(box);
+      });
+
+      const roomsListEl = document.getElementById("debugRoomsList");
+      roomsListEl.innerHTML = "";
+      roomsArr.forEach((r) => {
+        const count = msgsArr.filter((m) => m.roomId === r.id).length;
+        const row = document.createElement("div");
+        row.className = "debug-room-row";
+
+        const left = document.createElement("span");
+        if (r.isDM) {
+          left.textContent = `[個別] ${getDmDisplayInfo(r).title}（${count}件）`;
+        } else {
+          left.textContent = `${r.name} ｜ ID: ${r.id} ｜ パスワード: ${r.pass}（${count}件）`;
+        }
+
+        const jumpBtn = document.createElement("button");
+        jumpBtn.type = "button";
+        jumpBtn.className = "mini-btn";
+        jumpBtn.textContent = "開く";
+        jumpBtn.addEventListener("click", () => {
+          currentRoomId = r.id;
+          appEl.classList.add("mobile-chat-open");
+          debugModal.classList.remove("show");
+          renderAll();
+        });
+
+        row.appendChild(left);
+        row.appendChild(jumpBtn);
+        roomsListEl.appendChild(row);
+      });
+
+      debugJsonPre.textContent = buildDebugJsonText();
+      debugModal.classList.add("show");
+    }
+
+    debugShortenImages.addEventListener("change", () => {
+      debugJsonPre.textContent = buildDebugJsonText();
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(debugJsonPre.textContent);
+        alert("JSONデータをコピーしました！");
+      } catch (e) {
+        alert("コピーに失敗しました。");
+      }
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", async () => {
+      if (!confirm("すべてのグループとチャット履歴を初期状態に戻しますか？")) return;
+      const def = getDefaultState();
+      const me = getUser(mySession.userId);
+      def.users[mySession.userId] = {
+        ...me,
+        role: "super_admin",
+        locked: false
+      };
+      def.roomMembers.zatsudan[mySession.userId] = true;
+      await set(rootRef, def);
+      currentRoomId = "zatsudan";
+      debugModal.classList.remove("show");
+    });
+
+    document.getElementById("closeDebugBtn").addEventListener("click", () => {
+      debugModal.classList.remove("show");
+    });
+
+    // --- 写真拡大 ---
+    const lightboxModal = document.getElementById("lightboxModal");
+    const lightboxImg = document.getElementById("lightboxImg");
+    function openLightbox(src) {
+      lightboxImg.src = src;
+      lightboxModal.classList.add("show");
+    }
+    lightboxModal.addEventListener("click", () => {
+      lightboxModal.classList.remove("show");
+    });
+
+    // --- Firebase 接続開始 ---
+    async function startFirebaseSync() {
+      try {
+        const snap = await get(rootRef);
+        if (!snap.exists() || !snap.val().initialized) {
+          await set(rootRef, getDefaultState());
+        }
+        onValue(
+          rootRef,
+          (snapshot) => {
+            appState = normalizeState(snapshot.val());
+            isLoaded = true;
+            loadingOverlay.classList.add("hide");
+            markRoomAsRead(currentRoomId);
+            renderAll();
+          },
+          (err) => {
+            loadingText.textContent = "接続エラー：Firebaseのテストモード期限などを確認してください。";
+            console.error(err);
+          }
+        );
+      } catch (err) {
+        loadingText.textContent = "Firebaseに接続できませんでした。ネットワークをご確認ください。";
+        console.error(err);
+      }
+    }
+
+    startFirebaseSync();
+  </script>
+</body>
+</html>
+```
+
+貼り付けて **`Commit changes`** までできたら、**「できた！」** って教えてね！次でついにURLが発行されるよ〜！🎉
